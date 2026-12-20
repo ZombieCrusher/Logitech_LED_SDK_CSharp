@@ -1,8 +1,8 @@
-﻿using System.Drawing;
-using System.Text;
+﻿using System.Text;
 
 namespace LogitechSDK
 {
+    
     /// <summary>
     /// Provides managed access to the Logitech LED SDK.
     /// </summary>
@@ -63,10 +63,15 @@ namespace LogitechSDK
         /// <param name="Configpath">The path identifying the configuration option.</param>
         /// <param name="RecievedColor">Receives the configured color or its default color.</param>
         /// <returns><see langword="true"/> if the value is retrieved; otherwise, <see langword="false"/>.</returns>
-        public static bool GetConfigOptionColor( string Configpath, out Color RecievedColor )
+        public static bool GetConfigOptionColor( string Configpath, out LEDBrightness RecievedColor )
         {
             bool b = LogitechNative.LogiLedGetConfigOptionColor( Configpath, out int Red, out int Green, out int Blue );
-            RecievedColor = Color.FromArgb( Red, Green, Blue );
+            RecievedColor = new LEDBrightness
+            {
+                RedIntensity = ( sbyte ) Red,
+                GreenIntensity = ( sbyte ) Green,
+                BlueIntensity = ( sbyte ) Blue
+            };
             return b;
         }
 
@@ -79,7 +84,7 @@ namespace LogitechSDK
         public static bool LogiLedGetConfigOptionKeyInput( string Configpath )
         {
             StringBuilder sb = new();
-            return LogitechNative.LogiLedGetConfigOptionKeyInput( Configpath, sb, sb.Capacity );
+            return LogitechNative.LogiLedGetConfigOptionKeyInput( Configpath, sb.ToString(), sb.Capacity );
         }
 
         /// <summary>
@@ -99,16 +104,8 @@ namespace LogitechSDK
         /// <remarks>The native version query's success result is not exposed by this method.</remarks>
         public static string GetSDKVersion()
         {
-            StringBuilder sb = new();
-            LogitechNative.LogiLedGetSdkVersion( out int majorNum, out int minorNum, out int buildNum );
-
-            sb.Append( majorNum );
-            sb.Append( '.' );
-            sb.Append( minorNum );
-            sb.Append( '.' );
-            sb.Append( buildNum );
-
-            return sb.ToString();
+            LogitechNative.LogiLedGetSdkVersion( out int majorNum, out int minorNum, out int buildNum );      
+            return new StringBuilder().AppendJoin( '.', majorNum, minorNum, buildNum ).ToString();
         }
 
         /// <summary>
@@ -125,9 +122,9 @@ namespace LogitechSDK
         /// </summary>
         /// <param name="StartColor">The color to apply. RGB channels are converted to the native SDK's 0–100 percentage range.</param>
         /// <returns><see langword="true"/> if the lighting is set; otherwise, <see langword="false"/>.</returns>
-        public static bool SetLEDLighting( Color StartColor )
+        public static bool SetLEDLighting( LEDBrightness StartColor )
         {
-            return LogitechNative.LogiLedSetLighting( ClampColorValueToPercentage( StartColor.R ), ClampColorValueToPercentage( StartColor.G ), ClampColorValueToPercentage( StartColor.B ) );
+            return LogitechNative.LogiLedSetLighting( StartColor.RedIntensity, StartColor.GreenIntensity, StartColor.BlueIntensity );
         }
 
         /// <summary>
@@ -146,9 +143,9 @@ namespace LogitechSDK
         /// <param name="msDuration">The effect duration in milliseconds; zero requests an infinite duration.</param>
         /// <param name="msInterval">The flash interval in milliseconds.</param>
         /// <returns><see langword="true"/> if the effect starts; otherwise, <see langword="false"/>.</returns>
-        public static bool FlashLEDLighting( Color NewColor, int msDuration, int msInterval )
+        public static bool FlashLEDLighting( LEDBrightness NewColor, int msDuration, int msInterval )
         {
-            return LogitechNative.LogiLedFlashLighting( ClampColorValueToPercentage( NewColor.R ), ClampColorValueToPercentage( NewColor.G ), ClampColorValueToPercentage( NewColor.B ), msDuration, msInterval );
+            return LogitechNative.LogiLedFlashLighting( NewColor.RedIntensity, NewColor.GreenIntensity, NewColor.BlueIntensity, msDuration, msInterval );
         }
 
         /// <summary>
@@ -158,9 +155,9 @@ namespace LogitechSDK
         /// <param name="msDuration">The effect duration in milliseconds; zero requests an infinite duration.</param>
         /// <param name="msInterval">The pulse interval in milliseconds.</param>
         /// <returns><see langword="true"/> if the effect starts; otherwise, <see langword="false"/>.</returns>
-        public static bool PulseLEDLighting( Color NewColor, int msDuration, int msInterval )
+        public static bool PulseLEDLighting( LEDBrightness NewColor, int msDuration, int msInterval )
         {
-            return LogitechNative.LogiLedPulseLighting( ClampColorValueToPercentage( NewColor.R ), ClampColorValueToPercentage( NewColor.G ), ClampColorValueToPercentage( NewColor.B ), msDuration, msInterval );
+            return LogitechNative.LogiLedPulseLighting( NewColor.RedIntensity, NewColor.GreenIntensity, NewColor.BlueIntensity, msDuration, msInterval );
         }
 
         /// <summary>
@@ -181,7 +178,7 @@ namespace LogitechSDK
         {
             fixed( KeyboardKeys* KeysPtr = Keys )
             {
-                return LogitechNative.LogiLedExcludeKeysFromBitmap( ( int* )KeysPtr, Keys.Length );
+                return LogitechNative.LogiLedExcludeKeysFromBitmap( ( int* ) KeysPtr, Keys.Length );
             }
         }
 
@@ -205,9 +202,9 @@ namespace LogitechSDK
         /// <param name="KeyCode">The key's scan code.</param>
         /// <param name="NewColor">The color to apply.</param>
         /// <returns><see langword="true"/> if the color is set; otherwise, <see langword="false"/>.</returns>
-        public static bool SetLEDLightingForKeyWithScanCode( int KeyCode, Color NewColor )
+        public static bool SetLEDLightingForKeyWithScanCode( int KeyCode, LEDBrightness NewColor )
         {
-            return LogitechNative.LogiLedSetLightingForKeyWithScanCode( KeyCode, ClampColorValueToPercentage( NewColor.R ), ClampColorValueToPercentage( NewColor.G ), ClampColorValueToPercentage( NewColor.B ) );
+            return LogitechNative.LogiLedSetLightingForKeyWithScanCode( KeyCode, NewColor.RedIntensity, NewColor.GreenIntensity, NewColor.BlueIntensity );
         }
 
         /// <summary>
@@ -216,9 +213,9 @@ namespace LogitechSDK
         /// <param name="KeyCode">The key's HID code.</param>
         /// <param name="NewColor">The color to apply.</param>
         /// <returns><see langword="true"/> if the color is set; otherwise, <see langword="false"/>.</returns>
-        public static bool SetLEDLightingForKeyWithHIDCode( int KeyCode, Color NewColor )
+        public static bool SetLEDLightingForKeyWithHIDCode( int KeyCode, LEDBrightness NewColor )
         {
-            return LogitechNative.LogiLedSetLightingForKeyWithHidCode( KeyCode, ClampColorValueToPercentage( NewColor.R ), ClampColorValueToPercentage( NewColor.G ), ClampColorValueToPercentage( NewColor.B ) );
+            return LogitechNative.LogiLedSetLightingForKeyWithHidCode( KeyCode, NewColor.RedIntensity, NewColor.GreenIntensity, NewColor.BlueIntensity );
         }
 
         /// <summary>
@@ -227,9 +224,9 @@ namespace LogitechSDK
         /// <param name="KeyCode">The key's Quartz code.</param>
         /// <param name="NewColor">The color to apply.</param>
         /// <returns><see langword="true"/> if the color is set; otherwise, <see langword="false"/>.</returns>
-        public static bool SetLEDLightingForKeyWithQuartzCode( int KeyCode, Color NewColor )
+        public static bool SetLEDLightingForKeyWithQuartzCode( int KeyCode, LEDBrightness NewColor )
         {
-            return LogitechNative.LogiLedSetLightingForKeyWithQuartzCode( KeyCode, ClampColorValueToPercentage( NewColor.R ), ClampColorValueToPercentage( NewColor.G ), ClampColorValueToPercentage( NewColor.B ) );
+            return LogitechNative.LogiLedSetLightingForKeyWithQuartzCode( KeyCode, NewColor.RedIntensity, NewColor.GreenIntensity, NewColor.BlueIntensity );
         }
 
         /// <summary>
@@ -238,9 +235,9 @@ namespace LogitechSDK
         /// <param name="Key">The key to change.</param>
         /// <param name="NewColor">The color to apply.</param>
         /// <returns><see langword="true"/> if the color is set; otherwise, <see langword="false"/>.</returns>
-        public static bool SetLEDLightOfKeyboardKey( KeyboardKeys Key, Color NewColor )
+        public static bool SetLEDLightOfKeyboardKey( KeyboardKeys Key, LEDBrightness NewColor )
         {
-            return LogitechNative.LogiLedSetLightingForKeyWithKeyName( Key, ClampColorValueToPercentage( NewColor.R ), ClampColorValueToPercentage( NewColor.G ), ClampColorValueToPercentage( NewColor.B ) );
+            return LogitechNative.LogiLedSetLightingForKeyWithKeyName( Key, NewColor.RedIntensity, NewColor.GreenIntensity, NewColor.BlueIntensity );
         }
 
         /// <summary>
@@ -271,9 +268,9 @@ namespace LogitechSDK
         /// <param name="msDuration">The effect duration in milliseconds; zero requests an infinite duration.</param>
         /// <param name="msInterval">The flash interval in milliseconds.</param>
         /// <returns><see langword="true"/> if the effect starts; otherwise, <see langword="false"/>.</returns>
-        public static bool SetLEDFlashSingleKey( KeyboardKeys Key, Color StartColor, int msDuration, int msInterval )
+        public static bool SetLEDFlashSingleKey( KeyboardKeys Key, LEDBrightness StartColor, int msDuration, int msInterval )
         {
-            return LogitechNative.LogiLedFlashSingleKey( Key, ClampColorValueToPercentage( StartColor.R ), ClampColorValueToPercentage( StartColor.G ), ClampColorValueToPercentage( StartColor.B ), msDuration, msInterval );
+            return LogitechNative.LogiLedFlashSingleKey( Key, StartColor.RedIntensity, StartColor.GreenIntensity, StartColor.BlueIntensity, msDuration, msInterval );
         }
 
         /// <summary>
@@ -285,9 +282,9 @@ namespace LogitechSDK
         /// <param name="msDuration">The effect duration in milliseconds.</param>
         /// <param name="isInfinite"><see langword="true"/> to repeat the effect indefinitely.</param>
         /// <returns><see langword="true"/> if the effect starts; otherwise, <see langword="false"/>.</returns>
-        public static bool SetLEDPulseSingleKey(KeyboardKeys Key, Color StartColor, Color EndColor, int msDuration, bool isInfinite)
+        public static bool SetLEDPulseSingleKey(KeyboardKeys Key, LEDBrightness StartColor, LEDBrightness EndColor, int msDuration, bool isInfinite)
         {
-            return LogitechNative.LogiLedPulseSingleKey(Key, ClampColorValueToPercentage(StartColor.R), ClampColorValueToPercentage(StartColor.G), ClampColorValueToPercentage(StartColor.B), ClampColorValueToPercentage(EndColor.R), ClampColorValueToPercentage(EndColor.G), ClampColorValueToPercentage(EndColor.B), msDuration, isInfinite);
+            return LogitechNative.LogiLedPulseSingleKey( Key, StartColor.RedIntensity, StartColor.GreenIntensity, StartColor.BlueIntensity, EndColor.RedIntensity, EndColor.GreenIntensity, EndColor.BlueIntensity, msDuration, isInfinite );
         }
 
         /// <summary>
@@ -306,9 +303,9 @@ namespace LogitechSDK
         /// <param name="Zone">The headset zone to change.</param>
         /// <param name="NewColor">The color to apply.</param>
         /// <returns><see langword="true"/> if the color is set; otherwise, <see langword="false"/>.</returns>
-        public static bool SetLEDLightForTargetZoneForHeadset( TargetZoneHeadset Zone, Color NewColor )
+        public static bool SetLEDLightForTargetZoneForHeadset( TargetZoneHeadset Zone, LEDBrightness NewColor )
         {
-            return LogitechNative.LogiLedSetLightingForTargetZone( DeviceType.HEADSET, (byte)Zone, ClampColorValueToPercentage( NewColor.R ), ClampColorValueToPercentage( NewColor.G ), ClampColorValueToPercentage( NewColor.B ) );
+            return LogitechNative.LogiLedSetLightingForTargetZone( DeviceType.HEADSET, ( byte ) Zone, NewColor.RedIntensity, NewColor.GreenIntensity, NewColor.BlueIntensity );
         }
 
         /// <summary>
@@ -317,9 +314,9 @@ namespace LogitechSDK
         /// <param name="Zone">The keyboard zone to change.</param>
         /// <param name="NewColor">The color to apply.</param>
         /// <returns><see langword="true"/> if the color is set; otherwise, <see langword="false"/>.</returns>
-        public static bool SetLEDLightForTargetZoneForKeyboard( TargetZoneKeyboard Zone, Color NewColor )
+        public static bool SetLEDLightForTargetZoneForKeyboard( TargetZoneKeyboard Zone, LEDBrightness NewColor )
         {
-            return LogitechNative.LogiLedSetLightingForTargetZone( DeviceType.KEYBOARD, (byte)Zone, ClampColorValueToPercentage( NewColor.R ), ClampColorValueToPercentage( NewColor.G ), ClampColorValueToPercentage( NewColor.B ) );
+            return LogitechNative.LogiLedSetLightingForTargetZone( DeviceType.KEYBOARD, ( byte ) Zone, NewColor.RedIntensity, NewColor.GreenIntensity, NewColor.BlueIntensity );
         }
 
         /// <summary>
@@ -328,9 +325,9 @@ namespace LogitechSDK
         /// <param name="Zone">The mouse zone to change.</param>
         /// <param name="NewColor">The color to apply.</param>
         /// <returns><see langword="true"/> if the color is set; otherwise, <see langword="false"/>.</returns>
-        public static bool SetLEDLightForTargetZoneForMouse( TargetZoneMouse Zone, Color NewColor )
+        public static bool SetLEDLightForTargetZoneForMouse( TargetZoneMouse Zone, LEDBrightness NewColor )
         {
-            return LogitechNative.LogiLedSetLightingForTargetZone( DeviceType.MOUSE, (byte)Zone, ClampColorValueToPercentage( NewColor.R ), ClampColorValueToPercentage( NewColor.G ), ClampColorValueToPercentage( NewColor.B ) );
+            return LogitechNative.LogiLedSetLightingForTargetZone( DeviceType.MOUSE, ( byte ) Zone, NewColor.RedIntensity, NewColor.GreenIntensity, NewColor.BlueIntensity );
         }
 
         /// <summary>
@@ -339,9 +336,9 @@ namespace LogitechSDK
         /// <param name="Zone">The mouse mat zone to change.</param>
         /// <param name="NewColor">The color to apply.</param>
         /// <returns><see langword="true"/> if the color is set; otherwise, <see langword="false"/>.</returns>
-        public static bool SetLEDLightForTargetZoneForMouseMat( TargetZoneMouseMat Zone, Color NewColor )
+        public static bool SetLEDLightForTargetZoneForMouseMat( TargetZoneMouseMat Zone, LEDBrightness NewColor )
         {
-            return LogitechNative.LogiLedSetLightingForTargetZone( DeviceType.MOUSE_MAT, (byte)Zone, ClampColorValueToPercentage( NewColor.R ), ClampColorValueToPercentage( NewColor.G ), ClampColorValueToPercentage( NewColor.B ) );
+            return LogitechNative.LogiLedSetLightingForTargetZone( DeviceType.MOUSE_MAT, ( byte ) Zone, NewColor.RedIntensity, NewColor.GreenIntensity, NewColor.BlueIntensity );
         }
 
         /// <summary>
@@ -350,14 +347,9 @@ namespace LogitechSDK
         /// <param name="Zone">The speaker zone to change.</param>
         /// <param name="NewColor">The color to apply.</param>
         /// <returns><see langword="true"/> if the color is set; otherwise, <see langword="false"/>.</returns>
-        public static bool SetLEDLightForTargetZoneForSpeaker( TargetZoneSpeaker Zone, Color NewColor )
+        public static bool SetLEDLightForTargetZoneForSpeaker( TargetZoneSpeaker Zone, LEDBrightness NewColor )
         {
-            return LogitechNative.LogiLedSetLightingForTargetZone( DeviceType.SPEAKER, (byte)Zone, ClampColorValueToPercentage( NewColor.R ), ClampColorValueToPercentage( NewColor.G ), ClampColorValueToPercentage( NewColor.B ) );
-        }
-
-        private static sbyte ClampColorValueToPercentage( float Value )
-        {
-            return (sbyte)Math.Clamp( ( Value / 255 ) * 100, 0f, 100f );
+            return LogitechNative.LogiLedSetLightingForTargetZone( DeviceType.SPEAKER, ( byte ) Zone, NewColor.RedIntensity, NewColor.GreenIntensity, NewColor.BlueIntensity );
         }
     }
 }

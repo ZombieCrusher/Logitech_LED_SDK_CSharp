@@ -1,4 +1,5 @@
-﻿#pragma warning disable IDE0130 //  Namespace is not matching with folder structure something
+﻿using System;
+#pragma warning disable IDE0130 //  Namespace is not matching with folder structure something
 namespace LogitechSDK
 #pragma warning restore IDE0130
 {

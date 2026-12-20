@@ -1,22 +1,16 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-	  
     <TargetFramework>net10.0</TargetFramework>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <ImplicitUsings>enable</ImplicitUsings>
+	<GenerateDocumentationFile>true</GenerateDocumentationFile>
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 	<RuntimeIdentifiers>win-x86;win-x64</RuntimeIdentifiers>
-	<Platforms>x64;x86</Platforms>
-	  
+	<Platforms>x64;x86</Platforms>  
   </PropertyGroup>
 
 	<ItemGroup>
 		<Compile Remove="Documentation\ExampleImplementation.cs" />
-	</ItemGroup>
-
-	<ItemGroup>
 		<None Include="Documentation\ExampleImplementation.cs" />
 	</ItemGroup>
 
@@ -36,12 +30,16 @@
 			<TargetPath>%(Filename)%(Extension)</TargetPath>
 		</None>
 
+		<!-- During Godot Publishing -->
+		<!-- Requires manually placing the SDK dll of logitech-->
+		<!-- 32 bit -->
 		<None Update="Library\x86\LogitechLedEnginesWrapper.dll" Condition="'$(RuntimeIdentifier)' == 'win-x86'">
 			<CopyToOutputDirectory>Never</CopyToOutputDirectory>
 			<CopyToPublishDirectory>Never</CopyToPublishDirectory>
 			<TargetPath>%(Filename)%(Extension)</TargetPath>
 		</None>
-
+		
+		<!-- 64 bit -->
 		<None Update="Library\x64\LogitechLedEnginesWrapper.dll" Condition="'$(RuntimeIdentifier)' == 'win-x64'">
 			<CopyToOutputDirectory>Never</CopyToOutputDirectory>
 			<CopyToPublishDirectory>Never</CopyToPublishDirectory>
@@ -50,7 +48,7 @@
 	
 	</ItemGroup>
 
-	<!-- IDK some stuff, someone explain -->
+	<!-- some stuff related to godot, idk somebody care to explain? -->
 	<Target Name="CopyXmlDocsToReferenceAssembly" AfterTargets="Build" Condition="'$(GenerateDocumentationFile)' == 'true' and Exists('$(DocumentationFile)')">
 		<Copy SourceFiles="$(DocumentationFile)" DestinationFiles="$(IntermediateOutputPath)ref\$(AssemblyName).xml" SkipUnchangedFiles="true" />
 	</Target>

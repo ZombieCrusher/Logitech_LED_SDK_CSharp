@@ -7,7 +7,6 @@ namespace LogitechSDK
     internal static partial class LogitechNative
     {
         // Initialisation
-
         [ LibraryImport( "LogitechLedEnginesWrapper.dll" ) ]
         [ UnmanagedCallConv( CallConvs = [ typeof( CallConvCdecl ) ] ) ]
         [ return: MarshalAs( UnmanagedType.I1 ) ]
@@ -18,18 +17,17 @@ namespace LogitechSDK
         [ return: MarshalAs( UnmanagedType.I1 ) ]
         internal static partial bool LogiLedInitWithName( string name );
 
-        [LibraryImport("LogitechLedEnginesWrapper.dll")]
-        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-        [return: MarshalAs(UnmanagedType.I1)]
+        [ LibraryImport( "LogitechLedEnginesWrapper.dll" ) ]
+        [ UnmanagedCallConv( CallConvs = [ typeof( CallConvCdecl ) ] ) ]
+        [ return: MarshalAs( UnmanagedType.I1 ) ]
         internal static partial bool LogiLedGetSdkVersion(out int majorNum, out int minorNum, out int buildNum);
 
-        [LibraryImport("LogitechLedEnginesWrapper.dll")]
-        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        [ LibraryImport( "LogitechLedEnginesWrapper.dll" ) ]
+        [ UnmanagedCallConv( CallConvs = [ typeof( CallConvCdecl ) ] ) ]
         internal static partial void LogiLedShutdown();
 
         // ConfigOptions
-
-        [LibraryImport( "LogitechLedEnginesWrapper.dll" ) ]
+        [ LibraryImport( "LogitechLedEnginesWrapper.dll" ) ]
         [ UnmanagedCallConv( CallConvs = [ typeof( CallConvCdecl ) ] ) ]
         [ return: MarshalAs( UnmanagedType.I1 ) ]
         internal static partial bool LogiLedGetConfigOptionNumber( [ MarshalAs( UnmanagedType.LPWStr ) ] string configPath, out double defaultNumber );
@@ -43,13 +41,14 @@ namespace LogitechSDK
         [ UnmanagedCallConv( CallConvs = [ typeof( CallConvCdecl ) ] ) ]
         [ return: MarshalAs( UnmanagedType.I1 ) ]
         internal static partial bool LogiLedGetConfigOptionColor( [ MarshalAs( UnmanagedType.LPWStr ) ] string configPath, out int defaultRed, out int defaultGreen, out int defaultBlue );
-
-        [ DllImport( "LogitechLedEnginesWrapper.dll", CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Unicode ) ]
-        internal static extern bool LogiLedGetConfigOptionKeyInput( [ MarshalAs( UnmanagedType.LPWStr ) ] string configPath, StringBuilder buffer, int bufsize );
+        
+        [ LibraryImport( "LogitechLedEnginesWrapper.dll", StringMarshalling = StringMarshalling.Utf16 ) ]
+        [ UnmanagedCallConv( CallConvs = [ typeof( CallConvCdecl ) ] ) ]
+        [ return: MarshalAs( UnmanagedType.I1 ) ]
+        internal static partial bool LogiLedGetConfigOptionKeyInput( [ MarshalAs( UnmanagedType.LPWStr ) ] string configPath, [ MarshalAs( UnmanagedType.LPWStr ) ] string buffer, int bufsize );
 
         // Generic functions, applies to all
-
-        [LibraryImport( "LogitechLedEnginesWrapper.dll" ) ]
+        [ LibraryImport( "LogitechLedEnginesWrapper.dll" ) ]
         [ UnmanagedCallConv( CallConvs = [ typeof( CallConvCdecl ) ] ) ]
         [ return: MarshalAs( UnmanagedType.I1 ) ]
         internal static partial bool LogiLedSetTargetDevice( int targetDevice );
@@ -85,8 +84,7 @@ namespace LogitechSDK
         internal static partial bool LogiLedStopEffects();
 
         // Per - key functions, apply to LOGI_DEVICETYPE_PERKEY_RGB devices.
-
-        [LibraryImport( "LogitechLedEnginesWrapper.dll" ) ]
+        [ LibraryImport( "LogitechLedEnginesWrapper.dll" ) ]
         [ UnmanagedCallConv( CallConvs = [ typeof( CallConvCdecl ) ] ) ]
         [ return: MarshalAs( UnmanagedType.I1 ) ]
         internal static unsafe partial bool LogiLedExcludeKeysFromBitmap( int* keyList, int listCount );
@@ -96,7 +94,7 @@ namespace LogitechSDK
         [ return: MarshalAs( UnmanagedType.I1 ) ]
         internal static unsafe partial bool LogiLedSetLightingFromBitmap( byte* bitmap );
 
-        [LibraryImport( "LogitechLedEnginesWrapper.dll" ) ]
+        [ LibraryImport( "LogitechLedEnginesWrapper.dll" ) ]
         [ UnmanagedCallConv( CallConvs = [ typeof( CallConvCdecl ) ] ) ]
         [ return: MarshalAs( UnmanagedType.I1 ) ]
         internal static partial bool LogiLedSetLightingForKeyWithScanCode( int keyCode, int redPercentage, int greenPercentage, int bluePercentage );
@@ -142,8 +140,7 @@ namespace LogitechSDK
         internal static partial bool LogiLedStopEffectsOnKey( KeyboardKeys keyName );
 
         // Zone functions, apply to devices with zones.
-
-        [LibraryImport( "LogitechLedEnginesWrapper.dll" ) ]
+        [ LibraryImport( "LogitechLedEnginesWrapper.dll" ) ]
         [ UnmanagedCallConv( CallConvs = [typeof( CallConvCdecl ) ] ) ]
         [ return: MarshalAs( UnmanagedType.I1 ) ]
         internal static partial bool LogiLedSetLightingForTargetZone( DeviceType deviceType, int zone, int redPercentage, int greenPercentage, int bluePercentage );
