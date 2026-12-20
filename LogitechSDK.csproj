@@ -9,46 +9,7 @@
 	<Platforms>x64;x86</Platforms>  
   </PropertyGroup>
 
-	<ItemGroup>
-		<Compile Remove="Documentation\ExampleImplementation.cs" />
-		<None Include="Documentation\ExampleImplementation.cs" />
-	</ItemGroup>
-
-	<ItemGroup>
-		
-		<!-- 32-bit: Only when Platform is explicitly x86 -->
-		<None Update="Library\x86\LogitechLedEnginesWrapper.dll" Condition="'$(RuntimeIdentifier)' == '' And '$(Platform)' == 'x86' And ('$(Configuration)' == 'Debug' Or '$(Configuration)' == 'Release')">
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-			<CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-			<TargetPath>%(Filename)%(Extension)</TargetPath>
-		</None>
-
-		<!-- 64-bit: Default for AnyCPU or x64 when no -r flag is passed -->
-		<None Update="Library\x64\LogitechLedEnginesWrapper.dll" Condition="'$(RuntimeIdentifier)' == '' And '$(Platform)' != 'x86' And ('$(Configuration)' == 'Debug' Or '$(Configuration)' == 'Release')">
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-			<CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-			<TargetPath>%(Filename)%(Extension)</TargetPath>
-		</None>
-
-		<!-- During Godot Publishing -->
-		<!-- Requires manually placing the SDK dll of logitech-->
-		<!-- 32 bit -->
-		<None Update="Library\x86\LogitechLedEnginesWrapper.dll" Condition="'$(RuntimeIdentifier)' == 'win-x86'">
-			<CopyToOutputDirectory>Never</CopyToOutputDirectory>
-			<CopyToPublishDirectory>Never</CopyToPublishDirectory>
-			<TargetPath>%(Filename)%(Extension)</TargetPath>
-		</None>
-		
-		<!-- 64 bit -->
-		<None Update="Library\x64\LogitechLedEnginesWrapper.dll" Condition="'$(RuntimeIdentifier)' == 'win-x64'">
-			<CopyToOutputDirectory>Never</CopyToOutputDirectory>
-			<CopyToPublishDirectory>Never</CopyToPublishDirectory>
-			<TargetPath>%(Filename)%(Extension)</TargetPath>
-		</None>
-	
-	</ItemGroup>
-
-	<!-- some stuff related to godot, idk somebody care to explain? -->
+	<!-- somebody care to explain? -->
 	<Target Name="CopyXmlDocsToReferenceAssembly" AfterTargets="Build" Condition="'$(GenerateDocumentationFile)' == 'true' and Exists('$(DocumentationFile)')">
 		<Copy SourceFiles="$(DocumentationFile)" DestinationFiles="$(IntermediateOutputPath)ref\$(AssemblyName).xml" SkipUnchangedFiles="true" />
 	</Target>
