@@ -12,7 +12,7 @@ namespace LogitechSDK
         /// Initializes the Logitech LED SDK.
         /// </summary>
         /// <returns><see langword="true"/> if initialization succeeds; otherwise, <see langword="false"/>.</returns>
-        public static bool InitialiseAPI()
+        public static bool Initialise()
         {
             return LogitechNative.LogiLedInit();
         }
@@ -22,7 +22,7 @@ namespace LogitechSDK
         /// </summary>
         /// <param name="Name">The integration name shown by Logitech software.</param>
         /// <returns><see langword="true"/> if initialization succeeds; otherwise, <see langword="false"/>.</returns>
-        public static bool InitialiseAPI( string Name )
+        public static bool Initialise( string Name )
         {
             return LogitechNative.LogiLedInitWithName( Name );
         }
